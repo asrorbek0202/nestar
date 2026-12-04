@@ -4,7 +4,8 @@
 		"declaration": false,
 		"rootDir": "./src",
 		"outDir": "../../dist/apps/nestar-batch",
-		"tsBuildInfoFile": "../../dist/apps/nestar-batch/tsconfig.app.tsbuildinfo"
+		"tsBuildInfoFile": "../../dist/apps/nestar-batch/tsconfig.app.tsbuildinfo",
+		"types": ["node"]
 	},
 	"include": ["src/**/*"],
 	"exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
