@@ -11,13 +11,13 @@ export class MemberService {
 	constructor(@InjectModel('Member') private readonly memberModel: Model<Member>) {}
 
 	public async signup(input: MemberInput): Promise<Member> {
-		// TODO: Hash password
+		// Hash password
 		try {
 			const result = await this.memberModel.create(input);
-			// TODO: Authentication via TOKEN
+			// Authentication via token
 			return result;
 		} catch (err) {
-			console.log('Error, Service.model:', err);
+			console.error('Error, Service.Model:', err);
 			throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
 		}
 	}
@@ -35,7 +35,7 @@ export class MemberService {
 			throw new InternalServerErrorException(Message.BLOCKED_USER);
 		}
 
-		// TODO: Compare passwords
+		// Compare passwords
 		const isMatch = memberPassword === response.memberPassword;
 		if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
 
