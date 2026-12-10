@@ -1,7 +1,14 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service.js';
+import { InternalServerErrorException, UseGuards } from '@nestjs/common';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { Member } from '../../libs/dto/member/member.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
+import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import type { ObjectId } from 'mongoose';
+import { MemberType } from '../../libs/enums/member.enum.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 
 @Resolver()
 export class MemberResolver {
@@ -10,24 +17,64 @@ export class MemberResolver {
 	@Mutation(() => Member)
 	public async signup(@Args('input') input: MemberInput): Promise<Member> {
 		console.log('Mutation: signup');
-		return await this.memberService.signup(input);
+		return this.memberService.signup(input);
 	}
 
 	@Mutation(() => Member)
 	public async login(@Args('input') input: LoginInput): Promise<Member> {
 		console.log('Mutation: login');
-		return await this.memberService.login(input);
+		return this.memberService.login(input);
 	}
 
+	//**Authentication */
+	@UseGuards(AuthGuard)
 	@Mutation(() => String)
-	public async updateMember(): Promise<string> {
+	public async updateMember(@AuthMember('_id') memberId: ObjectId): Promise<string> {
 		console.log('Mutation: updateMember');
-		return await this.memberService.updateMember();
+		console.log(typeof memberId);
+		console.log('memberId:', memberId);
+		return this.memberService.updateMember();
+	}
+
+	//**TEST */
+	@UseGuards(AuthGuard)
+	@Query(() => String)
+	public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
+		console.log('Query:checkAuth');
+		console.log('memberNick', memberNick);
+		return `hi ${memberNick}`;
+	}
+
+	//**TEST */
+	@Roles(MemberType.USER, MemberType.AGENT)
+	@UseGuards(RolesGuard)
+	@Query(() => String)
+	public async checkAuthRoles(@AuthMember() authMember: Member): Promise<string> {
+		console.log('Query:checkAuthRoles');
+
+		return `hi ${authMember.memberNick}, you are ${authMember.memberType} (memberId:${authMember._id})`;
 	}
 
 	@Query(() => String)
 	public async getMember(): Promise<string> {
-		console.log('Query: getMember');
-		return await this.memberService.getMember();
+		console.log('Mutation: getMember');
+		return this.memberService.getMember();
+	}
+
+	//**ADMIN */
+
+	//**Authorization  ADMIN*/
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
+	@Mutation(() => String)
+	public async getAllMembersByAdmin(): Promise<string> {
+		return this.memberService.getAllMembersByAdmin();
+	}
+
+	//**Authorization  ADMIN*/
+	@Mutation(() => String)
+	public async updateMemberByAdmin(): Promise<string> {
+		console.log('Mutation: updateMemberByAdmin');
+		return this.memberService.updateMemberByAdmin();
 	}
 }
