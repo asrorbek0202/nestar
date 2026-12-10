@@ -1,24 +1,31 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Member } from '../../libs/dto/member/member.js';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
-import { Message } from '../../libs/enums/common.enum.js';
 import { MemberStatus } from '../../libs/enums/member.enum.js';
+import { Message } from '../../libs/enums/common.enum.js';
+import { AuthService } from '../auth/auth.service.js';
 
 @Injectable()
 export class MemberService {
-	constructor(@InjectModel('Member') private readonly memberModel: Model<Member>) {}
+	constructor(
+		@InjectModel('Member') private readonly memberModel: Model<Member>,
+		private authService: AuthService,
+	) {}
 
 	public async signup(input: MemberInput): Promise<Member> {
-		// Hash password
+		//TODO: HASH
+		input.memberPassword = await this.authService.hashPassword(input.memberPassword);
 		try {
 			const result = await this.memberModel.create(input);
-			// Authentication via token
+			//TODO: AUTHENTICATION via TOKENSs
+			result.accessToken = await this.authService.createToken(result);
+
 			return result;
 		} catch (err) {
-			console.error('Error, Service.Model:', err);
-			throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
+			console.log('Error,ServiceModel;', err instanceof Error ? err.message : err);
+			throw new InternalServerErrorException(Message.USED_MEMBER_NICK_OR_PHONE);
 		}
 	}
 
@@ -35,18 +42,28 @@ export class MemberService {
 			throw new InternalServerErrorException(Message.BLOCKED_USER);
 		}
 
-		// Compare passwords
-		const isMatch = memberPassword === response.memberPassword;
+		//TODO: COMPARE PASSWORD
+		const isMatch = await this.authService.comparePassword(input.memberPassword, response.memberPassword!);
 		if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+		// console.log('response:', response);
+		response.accessToken = await this.authService.createToken(response);
 
 		return response;
 	}
 
 	public async updateMember(): Promise<string> {
-		return 'updateMember executed!';
+		return 'updateMember executed';
 	}
 
 	public async getMember(): Promise<string> {
-		return 'getMember executed!';
+		return 'getMember executed';
+	}
+
+	public async getAllMembersByAdmin(): Promise<string> {
+		return 'getAllMembersByAdmin';
+	}
+
+	public async updateMemberByAdmin(): Promise<string> {
+		return 'updateMemberByAdmin';
 	}
 }
