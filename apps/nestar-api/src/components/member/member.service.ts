@@ -8,7 +8,7 @@ import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { Direction, Message } from '../../libs/enums/common.enum.js';
 import { MemberStatus, MemberType } from '../../libs/enums/member.enum.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
-import { T } from '../../libs/types/common.js';
+import { StatisticModifier, T } from '../../libs/types/common.js';
 import { AuthService } from '../auth/auth.service.js';
 import { ViewService } from '../view/view.service.js';
 
@@ -141,6 +141,23 @@ export class MemberService {
 		const result = await this.memberModel.findOneAndUpdate({ _id: input._id }, input, { new: true }).exec();
 		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
+		return result;
+	}
+
+	public async memberStatsEditor(input: StatisticModifier): Promise<Member> {
+		console.log('executed member stats');
+		const { _id, targetKey, modifier } = input;
+		const result: Member | null = await this.memberModel
+			.findByIdAndUpdate(
+				_id,
+				{
+					$inc: { [targetKey]: modifier },
+				},
+				{ new: true },
+			)
+			.exec();
+
+		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 		return result;
 	}
 }
