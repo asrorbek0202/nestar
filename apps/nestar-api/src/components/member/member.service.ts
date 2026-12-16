@@ -1,7 +1,7 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import type { ObjectId } from 'bson';
+import type { ObjectId } from 'mongoose';
 import { Member, Members } from '../../libs/dto/member/member.js';
 import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
