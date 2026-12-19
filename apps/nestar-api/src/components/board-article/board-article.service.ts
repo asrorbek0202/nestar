@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article.js';
 import { Model } from 'mongoose';
-import { ObjectId } from 'bson';
+import type { ObjectId } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { MemberService } from '../member/member.service.js';
 import { ViewService } from '../view/view.service.js';
@@ -36,7 +36,7 @@ export class BoardArticleService {
 			});
 
 			return result;
-		} catch (err) {
+		} catch (err: any) {
 			console.log('Error, Service.model:', err.message);
 			throw new BadRequestException(Message.CREATE_FAILED);
 		}
@@ -47,7 +47,7 @@ export class BoardArticleService {
 			articleStatus: BoardArticleStatus.ACTIVE,
 		};
 
-		const targetBoardArticle = await this.boardArticleModel.findOne(search).lean().exec();
+		const targetBoardArticle: BoardArticle | null = await this.boardArticleModel.findOne(search).lean().exec();
 		if (!targetBoardArticle) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
 		if (memberId) {
@@ -178,7 +178,7 @@ export class BoardArticleService {
 		return result;
 	}
 
-	public async boardArticleStatsEditor(input: StatisticModifier): Promise<BoardArticle> {
+	public async boardArticleStatsEditor(input: StatisticModifier): Promise<BoardArticle | null> {
 		const { _id, targetKey, modifier } = input;
 		return await this.boardArticleModel
 			.findByIdAndUpdate(

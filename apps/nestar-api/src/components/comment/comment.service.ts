@@ -4,7 +4,7 @@ import { Model } from 'mongoose';
 import { MemberService } from '../member/member.service.js';
 import { PropertyService } from '../property/property.service.js';
 import { BoardArticleService } from '../board-article/board-article.service.js';
-import { ObjectId } from 'bson';
+import type { ObjectId } from 'mongoose';
 import { CommentInput, CommentsInquiry } from '../../libs/dto/comment/comment.input.js';
 import { Comment, Comments } from '../../libs/dto/comment/comment.js';
 import { CommentGroup, CommentStatus } from '../../libs/enums/comment.enum.js';
@@ -25,10 +25,10 @@ export class CommentService {
 	public async createComment(memberId: ObjectId, input: CommentInput): Promise<Comment> {
 		input.memberId = memberId;
 
-		let result = null;
+		let result: Comment | null = null;
 		try {
 			result = await this.commentModel.create(input);
-		} catch (err) {
+		} catch (err: any) {
 			console.log('Error, Service.model:', err.message);
 			throw new BadRequestException(Message.CREATE_FAILED);
 		}

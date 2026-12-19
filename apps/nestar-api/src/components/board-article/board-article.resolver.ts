@@ -8,7 +8,7 @@ import {
 	BoardArticleInput,
 	BoardArticlesInquiry,
 } from '../../libs/dto/board-article/board-article.input.js';
-import { ObjectId } from 'bson';
+import type { ObjectId } from 'mongoose';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { shapeIntoMongoObjectId } from '../../libs/config.js';

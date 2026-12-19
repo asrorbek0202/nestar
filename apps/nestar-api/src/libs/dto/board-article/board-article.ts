@@ -1,6 +1,6 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { BoardArticleCategory, BoardArticleStatus } from '../../enums/board-article.enum.js';
-import { ObjectId } from 'bson';
+import type { ObjectId } from 'mongoose';
 import { Member, TotalCounter } from '../member/member.js';
 
 @ObjectType()

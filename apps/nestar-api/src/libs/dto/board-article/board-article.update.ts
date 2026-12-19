@@ -1,7 +1,7 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsNotEmpty, IsOptional, Length } from 'class-validator';
 import { BoardArticleStatus } from '../../enums/board-article.enum.js';
-import { ObjectId } from 'bson';
+import type { ObjectId } from 'mongoose';
 
 @InputType()
 export class BoardArticleUpdate {

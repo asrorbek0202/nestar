@@ -4,7 +4,7 @@ import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { CommentInput, CommentsInquiry } from '../../libs/dto/comment/comment.input.js';
 import { Comment, Comments } from '../../libs/dto/comment/comment.js';
-import { ObjectId } from 'bson';
+import type { ObjectId } from 'mongoose';
 import { CommentService } from './comment.service.js';
 import { shapeIntoMongoObjectId } from '../../libs/config.js';
 import { CommentUpdate } from '../../libs/dto/comment/comment.update.js';
