@@ -17,6 +17,8 @@ import { StatisticModifier, T } from '../../libs/types/common.js';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
 import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
 import { LikeService } from '../like/like.service.js';
+import { LikeInput } from '../../libs/dto/like/like.input.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
 
 @Injectable()
 export class BoardArticleService {
@@ -120,6 +122,31 @@ export class BoardArticleService {
 		if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
 		return result[0];
+	}
+
+	public async likeTargetBoardArticle(memberId: ObjectId, likeRefId: ObjectId): Promise<BoardArticle> {
+		const target: BoardArticle | null = await this.boardArticleModel
+			.findOne({ _id: likeRefId, articleStatus: BoardArticleStatus.ACTIVE })
+			.exec();
+		if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+		const input: LikeInput = {
+			memberId: memberId,
+			likeRefId: likeRefId,
+			likeGroup: LikeGroup.ARTICLE,
+		};
+
+		//LIKE TOGGLE from like module
+
+		const modifier: number = await this.likeService.toggleLike(input);
+		const result = await this.boardArticleStatsEditor({
+			_id: likeRefId,
+			targetKey: 'articleLikes',
+			modifier: modifier,
+		});
+
+		if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
+		return result;
 	}
 
 	public async getAllBoardArticlesByAdmin(input: AllBoardArticlesInquiry): Promise<BoardArticles> {
