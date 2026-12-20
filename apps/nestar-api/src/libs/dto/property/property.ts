@@ -15,7 +15,7 @@ export class Property {
 	propertyStatus: PropertyStatus;
 
 	@Field(() => PropertyLocation)
-	propertyLocation: PropertyStatus;
+	propertyLocation: PropertyLocation;
 
 	@Field(() => String)
 	propertyAddress: string;
@@ -51,7 +51,7 @@ export class Property {
 	propertyImages: string[];
 
 	@Field(() => String, { nullable: true })
-	propertyDesc?: number;
+	propertyDesc?: string;
 
 	@Field(() => Boolean)
 	propertyBarter: boolean;

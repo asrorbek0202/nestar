@@ -83,8 +83,8 @@ export class PropertyService {
 			propertyStatus: PropertyStatus.ACTIVE,
 		};
 
-		if (propertyStatus === PropertyStatus.SOLD) soldAt = moment().toDate();
-		else if (propertyStatus === PropertyStatus.DELETE) deletedAt = moment().toDate();
+		if (propertyStatus === PropertyStatus.SOLD) soldAt = input.soldAt = moment().toDate();
+		else if (propertyStatus === PropertyStatus.DELETE) deletedAt = input.deletedAt = moment().toDate();
 
 		const result = await this.propertyModel
 			.findOneAndUpdate(search, input, {
@@ -242,8 +242,8 @@ export class PropertyService {
 			propertyStatus: PropertyStatus.ACTIVE,
 		};
 
-		if (propertyStatus === PropertyStatus.SOLD) soldAt = moment().toDate();
-		else if (propertyStatus === PropertyStatus.DELETE) deletedAt = moment().toDate();
+		if (propertyStatus === PropertyStatus.SOLD) soldAt = input.soldAt = moment().toDate();
+		else if (propertyStatus === PropertyStatus.DELETE) deletedAt = input.deletedAt = moment().toDate();
 
 		const result = await this.propertyModel
 			.findOneAndUpdate(search, input, {
