@@ -16,6 +16,7 @@ import { ViewGroup } from '../../libs/enums/view.enum.js';
 import { StatisticModifier, T } from '../../libs/types/common.js';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
 import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
+import { LikeService } from '../like/like.service.js';
 
 @Injectable()
 export class BoardArticleService {
@@ -23,6 +24,7 @@ export class BoardArticleService {
 		@InjectModel('BoardArticle') private readonly boardArticleModel: Model<BoardArticle>,
 		private memberService: MemberService,
 		private viewService: ViewService,
+		private likeService: LikeService,
 	) {}
 
 	public async createBoardArticle(memberId: ObjectId, input: BoardArticleInput): Promise<BoardArticle> {
