@@ -14,11 +14,13 @@ import { ViewService } from '../view/view.service.js';
 import { LikeGroup } from '../../libs/enums/like.enum.js';
 import { LikeInput } from '../../libs/dto/like/like.input.js';
 import { LikeService } from '../like/like.service.js';
+import { Follower, Following, MeFollowed } from '../../libs/dto/follow/follow.js';
 
 @Injectable()
 export class MemberService {
 	constructor(
 		@InjectModel('Member') private readonly memberModel: Model<Member>,
+		@InjectModel('Follow') private readonly followModel: Model<Follower | Following>,
 		private authService: AuthService,
 		private viewService: ViewService,
 		private likeService: LikeService,
@@ -89,9 +91,15 @@ export class MemberService {
 			targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
 
 			//meFollowed
+			targetMember.meFollowed = await this.checkSubscription(memberId, targetId);
 		}
 
 		return targetMember;
+	}
+
+	private async checkSubscription(followerId: ObjectId, followingId: ObjectId): Promise<MeFollowed[]> {
+		const result = await this.followModel.findOne({ followingId: followingId, followerId: followerId }).exec();
+		return result ? [{ followerId: followerId, followingId: followingId, myFollowing: true }] : [];
 	}
 
 	public async getAgents(memberId: ObjectId | null, input: AgentsInquiry): Promise<Members> {
